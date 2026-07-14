@@ -4,7 +4,11 @@ class I18nFactory {
   public create() {
     return createI18n({
       locale: "be-fr",
-      fallbackLocale: "be-fr",
+      fallbackLocale: {
+        "fr-en": ["be-en"],
+        "nl-en": ["be-en"],
+        default: ["be-fr"],
+      },
       messages: {
         "be-fr": {},
         "be-en": {},

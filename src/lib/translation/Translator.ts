@@ -7,6 +7,14 @@ import {
 } from "../types";
 import { Loader } from "@henrotaym/helpers";
 
+const firstApplied = (attempts: Promise<boolean>[]) =>
+  new Promise<boolean>((resolve) => {
+    attempts.forEach((attempt) =>
+      attempt.then((applied) => applied && resolve(true))
+    );
+    Promise.all(attempts).then(() => resolve(false));
+  });
+
 class Translator {
   private _loader;
   private _endpoint;
@@ -14,6 +22,7 @@ class Translator {
   private _appName: string;
   private _i18n;
   private _availableLocales: LocaleI[] = [];
+  private _initialization?: Promise<void>;
 
   constructor({ i18n, appName }: TranslationConstructor) {
     this._endpoint = new Translation();
@@ -83,7 +92,7 @@ class Translator {
   }
 
   public async addTranslationsByKey(appKey: string) {
-    const messages: Messages = await this._endpoint.index(appKey);
+    const messages = await this._endpoint.index(appKey);
     if (!messages) return;
     const locales = Object.keys(messages);
     locales.forEach((locale) =>
@@ -100,24 +109,47 @@ class Translator {
       return await this.setMessages();
     }
 
-    const messages: Messages = await this._endpoint.index(this._appName);
+    const messages = await this._endpoint.index(this._appName);
     if (!messages) return;
     const locales = Object.keys(messages);
     locales.forEach((locale) => this._i18n.global.setLocaleMessage(locale, {}));
   }
 
-  private async setMessages() {
-    const messages: Messages = await this._endpoint.index(this._appName);
-    if (!messages) return;
+  private applyMessages(messages: Messages) {
     const locales = Object.keys(messages);
     locales.forEach((locale) =>
       this._i18n.global.setLocaleMessage(locale, messages[locale])
     );
   }
 
-  public async init() {
-    await this.setAvailableLocales();
-    return this._loader.loadTill(() => this.setMessages());
+  private async setMessages() {
+    let liveApplied = false;
+    const live = this._endpoint.live(this._appName).then((messages) => {
+      if (!messages) return false;
+      this.applyMessages(messages);
+      liveApplied = true;
+      return true;
+    });
+    const local = this._endpoint.local(this._appName).then((messages) => {
+      if (!messages || liveApplied) return false;
+      this.applyMessages(messages);
+      return true;
+    });
+    const applied = await firstApplied([live, local]);
+    if (!applied)
+      console.error(
+        `No translations could be loaded for ${this._appName}: keys are displayed instead.`
+      );
+  }
+
+  public init() {
+    this._initialization ??= this.initialize();
+    return this._initialization;
+  }
+
+  private async initialize() {
+    this.setAvailableLocales();
+    await this._loader.loadTill(() => this.setMessages());
   }
 }
 export default Translator;

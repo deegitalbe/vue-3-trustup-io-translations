@@ -1,5 +1,11 @@
 # @deegital/vue-3-trustup-io-translations
 
+## 0.0.29
+
+### Patch Changes
+
+- 435f291: Load the live and build translation files in parallel, each with a 5 s timeout and a validated body, so a blocked, hanging or invalid live file falls back to the build file. Messages no longer wait for the available locales, and `init()` is idempotent so callers can await it.
+
 ## 0.0.28
 
 ### Patch Changes

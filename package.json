@@ -28,7 +28,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deegital/vue-3-trustup-io-translations.git"
+    "url": "git+https://github.com/deegitalbe/vue-3-trustup-io-translations.git"
   },
   "author": "Axel Marquet <axel.marquet@trustup.be>",
   "license": "MIT",

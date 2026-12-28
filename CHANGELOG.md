@@ -1,5 +1,11 @@
 # @deegital/vue-3-trustup-io-translations
 
+## 0.0.30
+
+### Patch Changes
+
+- b0e3faf: Published through npm trusted publishing (GitHub Actions OIDC), no npm token.
+
 ## 0.0.29
 
 ### Patch Changes
